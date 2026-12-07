@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loja de Informática</title>
+<!-- Loja: index.html | Painel do lojista: index.html#admin (senha inicial: admin123)
+     Dados e fotos ficam no navegador (localStorage). Para vender de verdade, troque save()/S por API + banco + storage de imagens. -->
+<style>
+:root{--c:#ff6a00;--d:#0b1220}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 system-ui,sans-serif;background:#f2f4f7;color:#1a2230}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--c);color:#fff;font-weight:600}
+button.g{background:#e5e8ee;color:#1a2230}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid #cfd5df;border-radius:8px;background:#fff}
+header{background:var(--d);color:#fff;position:sticky;top:0;z-index:5;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header input{order:3;flex:1 0 100%}
+.logo{flex:1;color:#fff;font-weight:800;font-size:20px;text-decoration:none}
+.logo img{max-height:36px;display:block}
+main{max-width:1200px;margin:auto}
+.chips,.perks{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.chips button{white-space:nowrap;background:#fff;color:#1a2230;border:1px solid #cfd5df}
+.chips .on{background:var(--c);color:#fff;border-color:var(--c)}
+.perks{gap:18px;font-size:13px;white-space:nowrap}
+.hero{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hero>*{flex:0 0 100%;width:100%;scroll-snap-align:start;aspect-ratio:16/7;object-fit:cover}
+.sl{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:20px;color:#fff;background:linear-gradient(120deg,var(--d),var(--c));font-size:20px;font-weight:800}
+.sl small{font:400 14px system-ui}
+.bar{display:flex;gap:8px;padding:0 12px 10px}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px}
+.card{background:#fff;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.im{position:relative;aspect-ratio:1;display:grid;place-items:center;background:#f5f6f8;border-radius:8px;overflow:hidden;font-size:56px}
+.im img{width:100%;height:100%;object-fit:contain}
+.im i{position:absolute;top:6px;left:6px;font:700 11px system-ui;padding:3px 7px;border-radius:6px;color:#fff;background:#2a7de1}
+.im i.r{background:#16a34a}
+.card h3{font-size:13px;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card small{color:#667085;font-size:12px}
+.card s{color:#98a2b3;font-size:12px}
+.pr{font-size:19px;color:var(--c)}
+.card em{font-size:11px;color:#16a34a;font-style:normal}
+.card button{margin-top:auto}
+footer{padding:20px 12px 90px;text-align:center;color:#667085;font-size:13px}
+footer a{color:inherit}
+.wa{position:fixed;right:14px;bottom:14px;width:52px;height:52px;border-radius:50%;background:#16a34a;display:grid;place-items:center;font-size:26px;text-decoration:none;z-index:4}
+.ov{position:fixed;inset:0;background:#0008;z-index:8}
+.dr{position:fixed;top:0;bottom:0;width:min(88vw,380px);background:#fff;z-index:9;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.dr.r{right:0}.dr.l{left:0}
+.dr h2{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.ci{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding-bottom:8px;font-size:13px}
+.q{display:flex;align-items:center;gap:6px}.q button{padding:4px 10px}
+.w{background:#16a34a}
+.ad{max-width:760px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ad label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.box{background:#fff;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row span{flex:1;font-size:13px}
+.th{flex:none;width:56px;height:56px;object-fit:contain;background:#f5f6f8;border-radius:6px}
+.row .bn{width:120px;height:52px;object-fit:cover;border-radius:6px}
+@media(min-width:700px){#grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){#grid{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const K='loja:v1',$=i=>document.getElementById(i),
+R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),
+esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),
+em={Computadores:'💻',Monitores:'🖥️',Peças:'🧩',Periféricos:'⌨️'},
+D={n:'TecnoStore',logo:'',cor:'#ff6a00',wa:'5531999999999',pix:10,par:10,pw:'admin123',
+cats:['Computadores','Monitores','Peças','Periféricos'],ban:[],p:[
+{id:1,n:'PC Dell OptiPlex 3020 Core i5 8GB SSD 240GB',c:'Computadores',t:'Reformado',v:1290,o:1690,d:'Windows 10 • Garantia 90 dias',i:''},
+{id:2,n:'Notebook Lenovo ThinkPad T480 i5 16GB SSD 256GB',c:'Computadores',t:'Reformado',v:2490,o:2990,d:'Tela 14" Full HD • Garantia 90 dias',i:''},
+{id:3,n:'PC Gamer Ryzen 5 5600 16GB RTX 4060 SSD 1TB',c:'Computadores',t:'Novo',v:5999,o:6499,d:'Gabinete RGB • Fonte 650W',i:''},
+{id:4,n:'Monitor LG 24" Full HD IPS 75Hz',c:'Monitores',t:'Novo',v:659,o:799,d:'HDMI • Borda fina',i:''},
+{id:5,n:'Monitor Dell 19" LED',c:'Monitores',t:'Reformado',v:199,o:0,d:'VGA/DVI • Ótimo para escritório',i:''},
+{id:6,n:'SSD Kingston 480GB SATA',c:'Peças',t:'Novo',v:229,o:279,d:'Leitura até 500MB/s',i:''},
+{id:7,n:'Memória RAM DDR4 8GB 3200MHz',c:'Peças',t:'Novo',v:149,o:0,d:'Compatível com Intel e AMD',i:''},
+{id:8,n:'Kit Teclado e Mouse Gamer',c:'Periféricos',t:'Novo',v:119,o:149,d:'Iluminação RGB • ABNT2',i:''}]};
+let S,C={},q='',cat='Todos',cond='Todos',ord='',cr=0,mn=0,auth=0,tab=0,edit=0,pimg='';
+try{S=JSON.parse(localStorage[K])}catch(e){}
+S=S||JSON.parse(JSON.stringify(D));
+try{C=JSON.parse(localStorage['loja:c'])||{}}catch(e){}
+const save=()=>{try{localStorage[K]=JSON.stringify(S);return 1}catch(e){alert('Sem espaço no navegador. Use imagens menores.')}};
+const sc=()=>{try{localStorage['loja:c']=JSON.stringify(C)}catch(e){}};
+const adm=()=>location.hash=='#admin';
+const pix=v=>v*(1-S.pix/100);
+const cnt=()=>Object.values(C).reduce((a,b)=>a+b,0);
+const opt=(a,c)=>a.map(([v,t])=>`<option value="${v}"${v==c?' selected':''}>${t}</option>`).join('');
+
+/* ---------- VITRINE ---------- */
+const card=p=>`<div class="card"><div class="im">${p.i?`<img src="${p.i}" alt="" loading="lazy">`:em[p.c]||'📦'}<i class="${p.t=='Novo'?'':'r'}">${p.t}</i></div><h3>${esc(p.n)}</h3><small>${esc(p.d)}</small>${p.o>p.v?`<s>${R(p.o)}</s>`:''}<b class="pr">${R(pix(p.v))}</b><em>à vista no Pix (${S.pix}% off)</em><small>ou ${R(p.v)} em até ${S.par}x de ${R(p.v/S.par)}</small><button onclick="add(${p.id})">Comprar</button></div>`;
+const grid=()=>{const l=S.p.filter(p=>(cat=='Todos'||p.c==cat)&&(cond=='Todos'||p.t==cond)&&(p.n+' '+p.d).toLowerCase().includes(q.toLowerCase()));
+ if(ord)l.sort((a,b)=>ord=='a'?a.v-b.v:b.v-a.v);
+ return l.length?l.map(card).join(''):'<p style="grid-column:1/-1;padding:30px;text-align:center">Nenhum produto encontrado.</p>'};
+const refresh=()=>$('grid').innerHTML=grid();
+const catBtns=(close,cls)=>['Todos',...S.cats].map((c,i)=>`<button class="${cls(c)}" onclick="cat=${i?`S.cats[${i-1}]`:`'Todos'`};${close}render()">${esc(c)}</button>`).join('');
+const menuH=()=>`<div class="ov" onclick="mn=0;render()"></div><aside class="dr l"><h2>Categorias<button class="g" onclick="mn=0;render()">✕</button></h2>${catBtns('mn=0;',()=>'g')}</aside>`;
+const cartH=()=>{const it=Object.keys(C).map(id=>[S.p.find(p=>p.id==id),C[id]]).filter(x=>x[0]),t=it.reduce((s,[p,n])=>s+p.v*n,0);
+ return `<div class="ov" onclick="cr=0;render()"></div><aside class="dr r"><h2>Carrinho<button class="g" onclick="cr=0;render()">✕</button></h2>${it.length?it.map(([p,n])=>`<div class="ci"><span>${esc(p.n)}<br><b>${R(p.v)}</b></span><span class="q"><button class="g" onclick="qt(${p.id},-1)">−</button>${n}<button class="g" onclick="qt(${p.id},1)">+</button></span></div>`).join('')+`<p>Total: <b>${R(t)}</b><br>No Pix: <b>${R(pix(t))}</b></p><button class="w" onclick="zap()">Finalizar pelo WhatsApp</button>`:'<p>Seu carrinho está vazio.</p>'}</aside>`};
+const add=id=>{C[id]=(C[id]||0)+1;sc();cr=1;render()};
+const qt=(id,d)=>{C[id]=(C[id]||0)+d;if(C[id]<1)delete C[id];sc();render()};
+const zap=()=>{let t=0,m='Olá! Quero finalizar meu pedido:\n';
+ for(const id in C){const p=S.p.find(x=>x.id==id);if(p){m+=`• ${C[id]}x ${p.n} — ${R(p.v*C[id])}\n`;t+=p.v*C[id]}}
+ m+=`\nTotal: ${R(t)} (Pix: ${R(pix(t))})`;open('https://wa.me/'+S.wa+'?text='+encodeURIComponent(m),'_blank')};
+function store(){
+ const hero=S.ban.length?S.ban.map(b=>`<img src="${b}" alt="">`).join(''):`<div class="sl">Computadores reformados e novos<small>Pix com ${S.pix}% de desconto</small></div><div class="sl">Monitores, peças e periféricos<small>Até ${S.par}x sem juros</small></div>`;
+ return `<header><button class="g" onclick="mn=1;render()">☰</button><a class="logo" href="#" onclick="cat='Todos';q='';render();return false">${S.logo?`<img src="${S.logo}" alt="${esc(S.n)}">`:esc(S.n)}</a><button onclick="cr=1;render()">🛒 ${cnt()}</button><input id="bq" type="search" placeholder="O que você procura?" value="${esc(q)}" oninput="q=this.value;refresh()"></header>
+<main><div class="chips">${catBtns('',c=>c==cat?'on':'')}</div><div class="hero">${hero}</div>
+<div class="perks"><span>🚚 Entrega rápida</span><span>🛡️ Compra segura</span><span>💳 Até ${S.par}x sem juros</span><span>⚡ Pix com ${S.pix}% off</span></div>
+<div class="bar"><select onchange="cond=this.value;refresh()">${opt([['Todos','Todas as condições'],['Novo','Novos'],['Reformado','Reformados']],cond)}</select><select onchange="ord=this.value;refresh()">${opt([['','Ordenar'],['a','Menor preço'],['d','Maior preço']],ord)}</select></div>
+<div id="grid">${grid()}</div></main>
+<footer>© ${new Date().getFullYear()} ${esc(S.n)} · <a href="#admin">Área do lojista</a></footer>
+<a class="wa" href="https://wa.me/${S.wa}" target="_blank" rel="noopener">💬</a>${cr?cartH():''}${mn?menuH():''}`}
+
+/* ---------- PAINEL DO LOJISTA ---------- */
+const img=(f,m,t,cb)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=i.width*k;c.height=i.height*k;
+ if(t=='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(i,0,0,c.width,c.height);cb(c.toDataURL(t,.72))};i.src=r.result};r.readAsDataURL(f)};
+const login=()=>`<div class="ad" style="margin-top:20vh"><div class="box"><h2>Painel do lojista</h2><input id="apw" type="password" placeholder="Senha" onkeydown="event.key=='Enter'&&enter()"><button onclick="enter()">Entrar</button><a href="#">Voltar à loja</a></div></div>`;
+const enter=()=>{if($('apw').value==S.pw){auth=1;render()}else alert('Senha incorreta.')};
+const conf=()=>`<div class="box"><label>Nome da loja<input id="fn" value="${esc(S.n)}"></label>
+<label>Logo da empresa<input type="file" accept="image/*" onchange="this.files[0]&&img(this.files[0],300,'image/png',d=>{S.logo=d;save();render()})"></label>${S.logo?`<div class="row"><img class="th" src="${S.logo}" alt=""><button class="g" onclick="S.logo='';save();render()">Remover logo</button></div>`:''}
+<label>Cor principal<input id="fc" type="color" value="${S.cor}"></label>
+<label>WhatsApp com DDI (só números)<input id="fw" inputmode="numeric" value="${esc(S.wa)}"></label>
+<label>Desconto no Pix (%)<input id="fp" type="number" value="${S.pix}"></label>
+<label>Parcelas sem juros<input id="fx" type="number" value="${S.par}"></label>
+<label>Categorias (separadas por vírgula)<input id="fk" value="${esc(S.cats.join(', '))}"></label>
+<label>Nova senha do painel<input id="fpw" type="password" placeholder="Deixe em branco para manter"></label>
+<button onclick="saveS()">Salvar configurações</button></div>
+<div class="box"><label>Banners da página inicial (ideal 1200×500)<input type="file" accept="image/*" multiple onchange="[...this.files].forEach(f=>img(f,1000,'image/jpeg',d=>{S.ban.push(d);save();render()}))"></label>${S.ban.map((b,i)=>`<div class="row"><img class="bn" src="${b}" alt=""><span></span><button class="g" onclick="S.ban.splice(${i},1);save();render()">Remover</button></div>`).join('')}</div>`;
+const saveS=()=>{S.n=$('fn').value.trim()||S.n;S.cor=$('fc').value;S.wa=$('fw').value.replace(/\D/g,'');S.pix=Math.min(90,Math.max(0,+$('fp').value||0));S.par=Math.max(1,+$('fx').value||1);
+ S.cats=$('fk').value.split(',').map(x=>x.trim()).filter(Boolean);if($('fpw').value)S.pw=$('fpw').value;if(save()){render();alert('Configurações salvas.')}};
+const prod=P=>`<div class="box"><h3>${edit?'Editar produto':'Novo produto'}</h3>
+<label>Nome<input id="pn" value="${esc(P.n||'')}"></label>
+<div class="row"><label style="flex:1">Categoria<select id="pc">${S.cats.map(c=>`<option${c==P.c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+<label style="flex:1">Condição<select id="pt">${['Novo','Reformado'].map(c=>`<option${c==P.t?' selected':''}>${c}</option>`).join('')}</select></label></div>
+<div class="row"><label style="flex:1">Preço (R$)<input id="pv" type="number" step="0.01" value="${P.v||''}"></label><label style="flex:1">Preço antigo (opcional)<input id="po" type="number" step="0.01" value="${P.o||''}"></label></div>
+<label>Descrição curta<textarea id="pd" rows="2">${esc(P.d||'')}</textarea></label>
+<label>Foto do produto<input type="file" accept="image/*" onchange="this.files[0]&&img(this.files[0],600,'image/jpeg',d=>{pimg=d;$('pre').src=d;$('pre').hidden=0})"></label>
+<img id="pre" class="th" ${pimg?`src="${pimg}"`:'hidden'} alt="">
+<div class="row"><button onclick="saveP()">Salvar produto</button>${edit?'<button class="g" onclick="cancelP()">Cancelar</button>':''}</div></div>
+<div class="box"><h3>Produtos (${S.p.length})</h3>${S.p.map(p=>`<div class="row"><div class="th" style="display:grid;place-items:center">${p.i?`<img src="${p.i}" alt="" style="width:100%;height:100%;object-fit:contain">`:'📦'}</div><span>${esc(p.n)}<br><b>${R(p.v)}</b></span><button class="g" onclick="editP(${p.id})">Editar</button><button class="g" onclick="delP(${p.id})">Excluir</button></div>`).join('')}</div>`;
+const saveP=()=>{const n=$('pn').value.trim(),v=parseFloat($('pv').value);if(!n||!(v>0))return alert('Informe o nome e o preço.');
+ const o={id:edit||Date.now(),n,c:$('pc').value,t:$('pt').value,v,o:parseFloat($('po').value)||0,d:$('pd').value.trim(),i:pimg},k=S.p.findIndex(x=>x.id==edit);
+ k<0?S.p.unshift(o):S.p[k]=o;if(save()){edit=0;pimg='';render()}};
+const editP=id=>{edit=id;pimg=S.p.find(p=>p.id==id).i;render();scrollTo(0,0)};
+const delP=id=>{if(confirm('Excluir este produto?')){S.p=S.p.filter(p=>p.id!=id);delete C[id];save();sc();render()}};
+const cancelP=()=>{edit=0;pimg='';render()};
+function panel(){const P=S.p.find(p=>p.id==edit)||{};
+ return `<div class="ad"><div class="row"><h2 style="flex:1">Painel · ${esc(S.n)}</h2><button class="g" onclick="location.hash=''">Ver loja</button><button class="g" onclick="auth=0;render()">Sair</button></div>
+<div class="row">${['Loja','Produtos'].map((t,i)=>`<button class="${tab==i?'':'g'}" onclick="tab=${i};render()">${t}</button>`).join('')}</div>${tab?prod(P):conf()}</div>`}
+
+function render(){document.documentElement.style.setProperty('--c',S.cor);document.title=S.n;$('app').innerHTML=adm()?(auth?panel():login()):store()}
+onhashchange=render;render();
+</script>
+</body>
+</html>
