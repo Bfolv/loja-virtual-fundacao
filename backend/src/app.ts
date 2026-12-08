@@ -1,4 +1,3 @@
-﻿
 import Fastify, { type FastifyInstance } from "fastify";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
@@ -15,6 +14,7 @@ import { authRoutes } from "./modules/auth/auth.routes.js";
 import { categoryRoutes } from "./modules/categories/category.routes.js";
 import { productRoutes } from "./modules/products/product.routes.js";
 import { productImageRoutes } from "./modules/products/product-image.routes.js";
+import { storeSettingsRoutes } from "./modules/store-settings/store-settings.routes.js";
 
 export async function buildApp(): Promise<FastifyInstance> {
   const isProduction = process.env.NODE_ENV === "production";
@@ -25,9 +25,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     (isProduction ? undefined : "http://localhost:3000");
 
   if (!configuredOrigin) {
-    throw new Error(
-      "APP_ORIGIN precisa ser definida em produção."
-    );
+    throw new Error("APP_ORIGIN precisa ser definida em produção.");
   }
 
   let allowedOrigin: string;
@@ -75,7 +73,23 @@ export async function buildApp(): Promise<FastifyInstance> {
     app.log.info("Conexão com PostgreSQL encerrada.");
   });
 
-  await app.register(helmet);
+  // Mantém CSP ativa: scripts e folhas de estilo vêm da própria origem.
+  // A exceção de estilo inline é restrita a atributos style existentes; não libera scripts.
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        styleSrcAttr: ["'unsafe-inline'"],
+        imgSrc: ["'self'", "data:", "blob:"],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'self'"]
+      }
+    }
+  });
 
   // Limite geral de requisições.
   await app.register(rateLimit, {
@@ -97,20 +111,12 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   // Proteção CSRF por validação estrita da origem.
-  const unsafeMethods = new Set([
-    "POST",
-    "PUT",
-    "PATCH",
-    "DELETE"
-  ]);
+  const unsafeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
   app.addHook("onRequest", async (request, reply) => {
-    if (!unsafeMethods.has(request.method)) {
-      return;
-    }
+    if (!unsafeMethods.has(request.method)) return;
 
     const requestOrigin = request.headers.origin;
-
     if (!requestOrigin) {
       return reply.code(403).send({
         error: "CSRF_ORIGIN_MISSING",
@@ -119,7 +125,6 @@ export async function buildApp(): Promise<FastifyInstance> {
     }
 
     let normalizedOrigin: string;
-
     try {
       normalizedOrigin = new URL(requestOrigin).origin;
     } catch {
@@ -140,7 +145,6 @@ export async function buildApp(): Promise<FastifyInstance> {
   // Identifica o usuário autenticado em cada requisição.
   app.addHook("preHandler", loadCurrentUser);
 
-  // Registra as rotas depois dos hooks globais.
   await app.register(authRoutes);
 
   // Arquivos públicos do frontend.
@@ -153,6 +157,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(productRoutes);
   await app.register(productImageRoutes);
   await app.register(productImageAccessRoutes);
+  await app.register(storeSettingsRoutes);
 
   app.get("/api/health", async () => ({
     status: "ok",
@@ -168,9 +173,7 @@ export async function buildApp(): Promise<FastifyInstance> {
       });
     }
 
-    return reply.code(404).type("text/plain").send(
-      "Página não encontrada."
-    );
+    return reply.code(404).type("text/plain").send("Página não encontrada.");
   });
 
   return app;

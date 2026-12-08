@@ -1,0 +1,39 @@
+IMPLEMENTAÇÃO: CONTATO DA LOJA PELO WHATSAPP
+
+1. Copie a pasta backend/src/modules/store-settings para o mesmo caminho do projeto.
+2. Substitua backend/src/app.ts pelo arquivo incluído neste pacote.
+3. Copie frontend/public/js/store-contact.js para frontend/public/js/.
+4. Copie frontend/public/css/store-contact.css para frontend/public/css/.
+5. Abra frontend/public/index.html e localize a inclusão atual:
+   <script src="/js/app.js" defer></script>
+
+   Imediatamente depois dela, acrescente:
+   <script src="/js/store-contact.js" defer></script>
+
+6. Não altere app.js nem storefront.css. A funcionalidade foi isolada em um
+   arquivo JavaScript e uma folha CSS próprios para reduzir o risco de regressão.
+
+7. Não execute migration nem altere schema.prisma. A implementação utiliza
+   StoreSetting.whatsapp, que já existe no schema.
+
+8. No terminal, execute:
+   npm.cmd run build
+   npm.cmd test
+
+9. Se os dois comandos passarem, inicie:
+   npm.cmd run dev
+
+10. Teste:
+    - Abra o painel como OWNER ou MANAGER.
+    - Entre em "Configurações da loja".
+    - Cadastre um número com DDD e salve.
+    - Volte à vitrine e confirme o botão flutuante e o link no rodapé.
+    - Clique no botão e confirme se abre o WhatsApp com a mensagem inicial.
+    - Volte ao painel, apague o número e salve.
+    - Confirme que o botão e o link deixam de aparecer.
+
+Observações:
+- O checkout não foi alterado.
+- O número é salvo apenas no banco da instalação atual.
+- Números brasileiros locais de 10 ou 11 dígitos recebem o prefixo 55.
+- Números internacionais devem incluir o código do país.

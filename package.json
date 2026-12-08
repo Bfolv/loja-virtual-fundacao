@@ -41,9 +41,9 @@
     "effect": "3.22.1"
   },
   "allowScripts": {
-    "esbuild": "*",
-    "@prisma/client": "*",
-    "prisma": "*",
-    "@prisma/engines": "*"
+  "esbuild": true,
+  "@prisma/client": true,
+  "prisma": true,
+  "@prisma/engines": true
   }
 }

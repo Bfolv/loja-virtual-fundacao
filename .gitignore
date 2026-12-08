@@ -8,3 +8,19 @@ coverage/
 storage/*
 !storage/.gitkeep
 backend/src/generated/prisma/
+
+# Backups locais
+backups/*
+!backups/.gitkeep
+
+# Instaladores
+kiro-cli-*.msi
+kiro-ide-*.exe
+
+# Backups locais
+backups/*
+!backups/.gitkeep
+
+# Instaladores
+kiro-cli-*.msi
+kiro-ide-*.exe

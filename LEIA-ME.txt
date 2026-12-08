@@ -1,0 +1,12 @@
+# Correção CSP do frontend
+
+Arquivos incluídos:
+- `frontend/public/index.html`
+- `frontend/public/css/storefront.css`
+- `frontend/public/js/app.js`
+- `backend/src/app.ts`
+
+Faça backup dos arquivos atuais. Copie cada arquivo para o mesmo caminho relativo no projeto.
+Não substitua `package.json` nem altere o banco de dados.
+
+A CSP permanece ativa. Scripts e CSS são carregados da própria origem. A diretiva `style-src-attr` permite apenas os atributos `style` já usados pelo HTML/templates; não habilita JavaScript inline.
